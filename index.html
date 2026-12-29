@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Радио</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Радио">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#101c2e">
+<style>
+:root{color-scheme:dark;--bg:#101c2e;--field:#28323f;--ink:#fff;--soft:#a9b6c8;--hot:#ffb454;--bad:#ff9a8b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:900px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 5px calc(env(safe-area-inset-bottom) + 110px)}
+.top{display:flex;justify-content:space-between;padding:0 11px}
+.round{width:48px;height:48px;border-radius:50%;background:#1e2a3b;border:1px solid #35435a;display:grid;place-items:center}
+.round svg{width:27px;height:27px}
+h1{font-size:34px;line-height:1.1;margin:22px 11px 12px}
+.search{position:relative;margin:0 11px 16px}
+.search svg{position:absolute;left:14px;top:12px;width:20px;height:20px;color:var(--soft)}
+.search input{width:100%;height:44px;border:0;border-radius:22px;background:var(--field);padding:0 48px 0 44px;font-size:17px;-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:var(--soft)}
+.search input::-webkit-search-cancel-button{display:none}
+.search button{position:absolute;right:0;top:0;width:44px;height:44px;font-size:24px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(105px,min(31%,170px)),1fr));gap:6px}
+.st{position:relative;background:#fff;color:#111;display:flex;flex-direction:column}
+.st>button{display:flex;flex-direction:column;width:100%;flex:1}
+.art{width:100%;aspect-ratio:1;display:grid;place-items:center;font-size:38px;font-weight:700;color:#fff}
+.art svg{width:58%;height:58%;stroke-width:1.5}
+.st b{font-size:13px;font-weight:600;line-height:1.2;padding:5px 4px;width:100%;min-height:30px;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;flex:1}
+.st.on{outline:3px solid var(--hot)}
+.st.on b{background:var(--hot)}
+.edit{display:flex;background:#1e2a3b;color:#fff}
+.edit button{flex:1;height:44px;font-size:22px}.edit button:disabled{opacity:.3}.edit .x{color:var(--bad)}
+.plus{background:var(--field);color:#fff}.plus b{color:#fff}.plus .art{color:var(--soft)}
+h2{font-size:20px;margin:24px 11px 4px}
+.note{color:var(--soft);margin:4px 11px 12px}
+.row{display:flex;align-items:center;gap:8px;padding:4px 11px;border-bottom:1px solid #26344a}
+.row .go{flex:1;text-align:left;min-height:52px}
+.row strong,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{color:var(--soft);font-size:14px}
+.row .add{min-height:44px;padding:0 14px;border-radius:22px;background:var(--field);flex:none}
+.row .add:disabled{color:var(--soft);background:none}
+.btn{min-height:48px;padding:0 20px;border-radius:24px;background:var(--field);width:100%;margin-top:10px}
+.btn.main{background:var(--hot);color:#1b1204;font-weight:600}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#1e2a3b;border-top:1px solid #35435a;padding:8px 14px calc(env(safe-area-inset-bottom) + 8px)}
+#bar>div{max-width:880px;margin:auto;display:flex;align-items:center;gap:12px}
+#bar .info{flex:1}#bar strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar small{font-size:14px;color:var(--soft);display:block}#bar small.bad{color:var(--bad)}
+#swap{min-height:44px;color:var(--hot);font-size:15px;flex:none}
+dialog{border:0;border-radius:18px;background:#1a2638;color:#fff;width:min(420px,calc(100vw - 24px));padding:20px}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 10px}dialog label{display:block;margin-top:12px;color:var(--soft);font-size:15px}
+dialog input{display:block;width:100%;height:48px;margin-top:4px;border:1px solid #4a5a73;border-radius:10px;background:var(--bg);padding:0 12px;color:#fff;font-size:16px}
+#err{color:var(--bad);margin:10px 0 0}
+</style></head><body>
+<main>
+<div class="top">
+<button class="round" id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+<button class="round" id="play" aria-label="Слушать"></button>
+</div>
+<h1>Радио</h1>
+<form class="search" id="sf" role="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+<input id="q" type="search" placeholder="Поиск" aria-label="Поиск станций" autocomplete="off" enterkeyhint="search"><button type="button" id="clr" aria-label="Очистить" hidden>×</button></form>
+<button class="btn main" id="done" hidden style="margin:0 0 12px">Готово</button>
+<div class="grid" id="grid"></div>
+<section id="cat" hidden><h2>В каталоге Radio Browser</h2><p class="note" id="cn" role="status"></p><div id="res"></div></section>
+</main>
+<div id="bar" hidden><div><div class="info"><strong id="bn"></strong><small id="bs" role="status"></small></div>
+<button id="swap" hidden>Найти замену</button><button class="round" id="play2" aria-label="Слушать"></button></div></div>
+<dialog id="menu"><h2>Настройки</h2>
+<button class="btn" id="mAdd">Добавить станцию по адресу</button>
+<button class="btn" id="mEdit">Изменить порядок или удалить</button>
+<button class="btn" id="mReset">Вернуть исходные станции</button>
+<button class="btn main" id="mClose">Закрыть</button></dialog>
+<dialog id="form"><form id="af"><h2>Своя станция</h2>
+<label>Название<input id="fn" maxlength="60" required autocomplete="off"></label>
+<label>Адрес потока<input id="fu" type="text" inputmode="url" placeholder="https://" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<p id="err" role="alert" hidden></p>
+<button class="btn main">Добавить и включить</button><button type="button" class="btn" id="fx">Отмена</button></form></dialog>
+<audio id="au" preload="none"></audio>
+<script>
+{
+const $=i=>document.getElementById(i), au=$('au');
+// Built-in stations: id, name, cover colour, cover icon, stream URLs (tried in order)
+const BASE=[
+['nights','Monte-Carlo Nights','#0f6b6b','<path d="M15 4a8 8 0 1 0 5 13A9 9 0 0 1 15 4zM19 4v3M17.500 5.500h3"/>',['https://mc-mcnight.hostingradio.ru/mcnight96.aacp']],
+['rusradio','Русское Радио','#c77400','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>',['https://rusradio.hostingradio.ru/rusradio96.aacp']],
+['rusrock','Русский Рок','#4b3a8f','<path d="M20 4 12.500 11.500M18 3l3 3M12.500 9.500c-2-1.500-4-.5-4.500 1.500-3 0-5 2-5 4.500S5 21 8 21s5-2 5-5c2-.5 3-2.500 1.500-4.500z"/><circle cx="8.500" cy="15.500" r="1.500"/>',['https://rr-russkijrok.hostingradio.ru/russkijrok96.aacp']],
+['like','Like FM','#a8325e','<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.500"/><rect x="17" y="14" width="4" height="6" rx="1.500"/>',['https://srv02.gpmradio.ru:8443/stream/air/aac/64/219','https://pub0201.101.ru/stream/air/aac/64/219']],
+['retro','Ретро FM','#23785a','<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="8.500" cy="12" r="2"/><circle cx="15.500" cy="12" r="2"/><path d="M10.500 12h3M7 19l1.500-3h7l1.500 3"/>',['https://retro.hostingradio.ru:8043/retro256.mp3','https://hls-01-retro.emgsound.ru/12/playlist.m3u8']],
+['europa','Европа Плюс','#6b4a2b','<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',['https://europaplus.hostingradio.ru:8014/europaplus320.mp3']],
+['volna','Русская Волна','#7a2f7d','<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14.500" r="3.500"/><circle cx="12" cy="7" r="1.300"/>',['https://ru2.volna.top/RuWave48','https://ru1.amgradio.ru/RuWave48']],
+['recmix','Record Russian Mix','#2456a6','<path d="M6 4v16M12 4v16M18 4v16"/><g fill="#2456a6"><rect x="4" y="13" width="4" height="3" rx="1"/><rect x="10" y="7" width="4" height="3" rx="1"/><rect x="16" y="11" width="4" height="3" rx="1"/></g>',['https://radiorecord.hostingradio.ru/rus96.aacp']],
+['doroga','Дорожное радио','#33586b','<path d="M9 4 4 20M15 4l5 16M12 5v2M12 11v2.500M12 17.500V20"/>',['https://dorognoe.hostingradio.ru/dorognoe','https://dorognoe.hostingradio.ru/dorognoe_acc']],
+['nrj','NRJ','#8a6a00','<path d="M13 3 5 13.500h6L10.500 21 19 10h-6z"/>',['https://srv02.gpmradio.ru:8443/stream/air/aac/64/99']],
+['dfm','DFM','#a33a1d','<path d="M12 2v4"/><circle cx="12" cy="13" r="7"/><path d="M5 13h14M6.500 9h11M6.500 17h11M12 6c3 4 3 10 0 14M12 6c-3 4-3 10 0 14"/>',['https://dfm.hostingradio.ru/dfm96.aacp']],
+['nashe','Наше Радио','#2f6f2f','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>',['https://nashe1.hostingradio.ru/nashe-128.mp3','https://nashe1.hostingradio.ru:80/nashe-128.mp3']]
+].map(([id,n,c,i,u])=>({id,n,c,i,u}));
+const HUES=['#0f6b6b','#a8325e','#4b3a8f','#6b4a2b','#2456a6','#23785a','#a33a1d','#7a2f7d'];
+const KEY='radio-v1';
+
+// Persistent state: tile order, custom stations, last played id
+let S={order:BASE.map(b=>b.id),custom:{},last:null}, canSave=true;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.order)&&d.custom)S={...S,...d}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{canSave=false}};
+const get=id=>BASE.find(b=>b.id===id)||(S.custom[id]&&{id,n:S.custom[id].n,u:[S.custom[id].u]});
+const list=()=>S.order.map(get).filter(Boolean);
+const hasUrl=u=>list().some(s=>s.u.includes(u));
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const color=n=>HUES[[...n].reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,7)%HUES.length];
+const initials=n=>(n.match(/[\p{L}\p{N}]+/gu)||['?']).slice(0,2).map(w=>[...w][0]).join('').toUpperCase();
+
+/* ---------- player ---------- */
+let cur=null,state='stop',idx=0,tries=0,timer=0,wait=0,run=0;
+const ICON={play:'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>',stop:'<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.500"/></svg>'};
+const TEXT={stop:'Остановлено',load:'Подключаюсь...',play:'В эфире',retry:'Связь пропала, подключаюсь снова...',off:'Нет интернета. Включу, когда он появится',fail:'Поток не отвечает'};
+function show(s){
+  state=s;const live=s!=='stop'&&s!=='fail';
+  for(const b of[$('play'),$('play2')]){b.innerHTML=live?ICON.stop:ICON.play;b.setAttribute('aria-label',live?'Остановить':'Слушать')}
+  $('bar').hidden=!cur;
+  if(cur){$('bn').textContent=cur.n;$('bs').textContent=TEXT[s];$('bs').className=s==='fail'?'bad':'';$('swap').hidden=s!=='fail'}
+  document.querySelectorAll('.st[data-id]').forEach(e=>e.classList.toggle('on',live&&!!cur&&e.dataset.id===cur.id));
+  if('mediaSession'in navigator)navigator.mediaSession.playbackState=live?'playing':'paused';
+}
+function connect(){
+  clearTimeout(timer);clearTimeout(wait);const me=++run;
+  // A live stream is always reopened, otherwise the browser resumes a stale buffer
+  au.src=cur.u[idx];
+  timer=setTimeout(()=>me===run&&broken(),15000);
+  au.play().catch(e=>{if(me!==run||e.name==='AbortError')return;
+    if(e.name==='NotAllowedError'){stop();return}
+    broken()});
+}
+function broken(){
+  if(state==='stop'||state==='fail')return;
+  clearTimeout(timer);clearTimeout(wait);run++;
+  if(!navigator.onLine)return show('off');
+  if(idx+1<cur.u.length){idx++;return connect()}
+  if(tries<3){const first=state==='load'&&tries===0;tries++;idx=0;if(!first)show('retry');wait=setTimeout(connect,tries*1500);return}
+  halt();show('fail');
+}
+function halt(){clearTimeout(timer);clearTimeout(wait);run++;au.pause();au.removeAttribute('src');au.load()}
+function stop(){halt();show('stop')}
+function start(s){
+  if(!s)return;cur=s;idx=0;tries=0;
+  if(get(s.id)){S.last=s.id;save()}
+  show('load');
+  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:s.n,artist:'Радио',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+  connect();
+}
+const toggle=()=>state!=='stop'&&state!=='fail'?stop():start(cur||get(S.last)||list()[0]);
+au.addEventListener('playing',()=>{clearTimeout(timer);tries=0;show('play')});
+au.addEventListener('error',()=>{if(au.getAttribute('src'))broken()});
+au.addEventListener('ended',broken);
+au.addEventListener('waiting',()=>{if(state!=='play')return;show('retry');const me=run;clearTimeout(timer);timer=setTimeout(()=>me===run&&broken(),12000)});
+// Paused by the system (call, unplugged headphones), not by us
+au.addEventListener('pause',()=>{if(state==='play'&&!au.ended)stop()});
+addEventListener('online',()=>{if(state==='off'){idx=0;tries=0;show('load');connect()}});
+if('mediaSession'in navigator)for(const[a,f]of[['play',()=>start(cur)],['pause',stop],['stop',stop]])try{navigator.mediaSession.setActionHandler(a,f)}catch{}
+$('play').onclick=$('play2').onclick=toggle;
+
+/* ---------- grid ---------- */
+let edit=false;
+function draw(){
+  const q=$('q').value.trim().toLowerCase(),g=$('grid');g.replaceChildren();
+  const L=list().filter(s=>!q||s.n.toLowerCase().includes(q));
+  L.forEach((s,i)=>{
+    const t=el('div','st');t.dataset.id=s.id;
+    const b=el('button'),a=el('span','art');b.type='button';
+    if(s.i)a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+s.i+'</svg>';else{a.textContent=initials(s.n);a.setAttribute('aria-hidden','true')}
+    a.style.background=s.c||color(s.n);b.append(a,el('b','',s.n));
+    b.onclick=()=>{if(edit)return;cur&&cur.id===s.id&&state!=='stop'&&state!=='fail'?stop():start(s)};
+    t.append(b);
+    if(edit){const e=el('div','edit');
+      for(const[x,l,f,d]of[['‹','Левее',()=>move(s.id,-1),i===0],['×','Удалить',()=>remove(s.id),false],['›','Правее',()=>move(s.id,1),i===L.length-1]]){
+        const k=el('button',x==='×'?'x':'',x);k.type='button';k.disabled=d;k.setAttribute('aria-label',l+': '+s.n);k.onclick=f;e.append(k)}
+      t.append(e)}
+    g.append(t)});
+  if(!q&&!edit){const t=el('div','st plus'),b=el('button'),a=el('span','art');b.type='button';a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';b.append(a,el('b','','Добавить'));b.onclick=openForm;t.append(b);g.append(t)}
+  $('done').hidden=!edit;$('clr').hidden=!$('q').value;show(state);
+}
+function move(id,d){const o=list().map(s=>s.id),i=o.indexOf(id),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.order=o;save();draw()}
+function remove(id){if(cur&&cur.id===id){halt();cur=null;state='stop'}S.order=S.order.filter(x=>x!==id);delete S.custom[id];if(S.last===id)S.last=null;save();draw()}
+function add(n,u){const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.custom[id]={n,u};S.order.push(id);save();draw();return get(id)}
+
+/* ---------- catalogue ---------- */
+const HOSTS=['de1','de2','all'];let sn=0,deb=0;
+async function api(path){
+  let err;for(const h of HOSTS){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+    try{const r=await fetch('https://'+h+'.api.radio-browser.info/json/'+path,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}catch(e){err=e}finally{clearTimeout(t)}}
+  throw err;
+}
+async function find(){
+  const q=$('q').value.trim(),me=++sn;$('cat').hidden=q.length<2;if(q.length<2)return;
+  $('cn').textContent='Ищу...';$('res').replaceChildren();
+  let d;try{d=await api('stations/search?'+new URLSearchParams({name:q,is_https:'true',hidebroken:'true',order:'clickcount',reverse:'true',limit:'40'}))}
+  catch{if(me===sn)$('cn').textContent=navigator.onLine?'Каталог не отвечает. Попробуй позже':'Для поиска в каталоге нужен интернет';return}
+  if(me!==sn)return;
+  const seen=new Set(),hls=au.canPlayType('application/vnd.apple.mpegurl');
+  d=d.filter(s=>{const u=s.url_resolved||s.url;if(!/^https:/.test(u)||s.hls&&!hls||seen.has(u))return false;seen.add(u);return true});
+  $('cn').textContent=d.length?'Нажми на название, чтобы послушать':'Ничего не найдено';
+  for(const s of d){const u=s.url_resolved||s.url,n=(s.name||'').trim().slice(0,60)||'Без названия';
+    const r=el('div','row'),b=el('button','go'),a=el('button','add');b.type=a.type='button';
+    b.append(el('strong','',n),el('small','',[s.countrycode,s.codec,s.bitrate>0&&s.bitrate<2000?s.bitrate+' кбит/с':''].filter(Boolean).join(', ')));
+    b.onclick=()=>start({id:'?'+u,n,u:[u]});
+    const mark=()=>{a.disabled=hasUrl(u);a.textContent=a.disabled?'Добавлена':'Добавить'};mark();
+    a.setAttribute('aria-label','Добавить: '+n);a.onclick=()=>{const x=add(n,u);if(cur&&cur.id==='?'+u){cur=x;S.last=x.id;save();show(state)}mark()};
+    r.append(b,a);$('res').append(r)}
+}
+$('q').oninput=()=>{edit=false;draw();clearTimeout(deb);++sn;if($('q').value.trim().length<2)$('cat').hidden=true;else deb=setTimeout(find,450)};
+$('sf').onsubmit=e=>{e.preventDefault();clearTimeout(deb);$('q').blur();find()};
+$('clr').onclick=()=>{$('q').value='';$('q').oninput()};
+$('swap').onclick=()=>{$('q').value=cur.n;edit=false;draw();find();$('cat').scrollIntoView({behavior:'smooth'})};
+
+/* ---------- dialogs ---------- */
+$('gear').onclick=()=>$('menu').showModal();$('mClose').onclick=()=>$('menu').close();
+function openForm(){$('af').reset();$('err').hidden=true;$('form').showModal()}
+$('mAdd').onclick=()=>{$('menu').close();openForm()};$('fx').onclick=()=>$('form').close();
+$('mEdit').onclick=()=>{$('menu').close();$('q').value='';$('cat').hidden=true;edit=true;draw()};
+$('done').onclick=()=>{edit=false;draw()};
+// Restores missing built-in stations and keeps custom ones
+$('mReset').onclick=()=>{S.order=[...BASE.map(b=>b.id),...S.order.filter(id=>S.custom[id])];save();$('menu').close();draw()};
+$('af').onsubmit=e=>{e.preventDefault();
+  const n=$('fn').value.trim(),raw=$('fu').value.trim();let u=null,m='';
+  try{u=new URL(raw)}catch{}
+  if(!n)m='Введи название';
+  else if(!u||!/^https?:$/.test(u.protocol))m='Это не похоже на адрес. Он должен начинаться с https://';
+  else if(u.protocol==='http:')m='Нужен адрес с https://. Потоки http браузер на такой странице не воспроизводит';
+  else if(/\.(m3u|pls|xspf)$/i.test(u.pathname))m='Это файл плейлиста. Нужен адрес самого потока из него';
+  else if(hasUrl(u.href))m='Такая станция уже есть';
+  if(m){$('err').textContent=m;$('err').hidden=false;return}
+  $('form').close();const s=add(n,u.href);start(s)};
+
+draw();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+}
+</script></body></html>
