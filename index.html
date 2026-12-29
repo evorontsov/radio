@@ -59,6 +59,27 @@ dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 10px}dialog label{display:block;margin-top:12px;color:var(--soft);font-size:15px}
 dialog input{display:block;width:100%;height:48px;margin-top:4px;border:1px solid #4a5a73;border-radius:10px;background:var(--bg);padding:0 12px;color:#fff;font-size:16px}
 #err{color:var(--bad);margin:10px 0 0}
+.chips{display:flex;gap:8px;margin:0 11px 12px}
+.chips button{min-height:44px;padding:0 18px;border-radius:22px;background:var(--field)}
+.chips [aria-pressed=true]{background:var(--hot);color:#1b1204;font-weight:600}
+.fav{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:#101c2ecc;color:var(--hot);padding:4px;pointer-events:none}
+.fav path,#pfav[aria-pressed=true] path{fill:currentColor}
+#pl{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.ph{display:grid;grid-template-columns:98px 1fr 98px;align-items:center;gap:8px}
+.ph h2{margin:0;font-size:18px;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pair{display:flex;border-radius:24px;background:#1e2a3b;border:1px solid #35435a}
+.pair button{flex:1;height:46px;display:grid;place-items:center}.pair svg{width:27px;height:27px}
+#pfav[aria-pressed=true],#pclk.set{color:var(--hot)}
+.mid{margin:auto;width:100%;max-width:460px;text-align:center;padding:20px 0}
+#ps{font-size:21px;margin:0}#ps.bad{color:var(--bad)}#pt{color:var(--soft);margin:4px 0 20px;min-height:23px}
+.deck{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;gap:8px}
+.deck>button{height:72px;display:grid;place-items:center}.deck>button svg{width:42px;height:42px;fill:currentColor}
+.disc{position:relative;width:100%;max-width:min(300px,46vh);margin:auto;border:3px solid #fff;border-radius:50%;padding:5px}
+.disc .art{border-radius:50%;font-size:72px}.disc .art svg{width:52%;height:52%}
+#pp{position:absolute;right:-6%;bottom:-6%;width:72px;height:72px;border-radius:50%;background:#d93025;border:4px solid var(--bg);display:grid;place-items:center}
+#pp svg{width:38px;height:38px;fill:currentColor}
+#psw{min-height:48px;margin-top:28px;color:var(--hot)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 </style></head><body>
 <main>
 <div class="top">
@@ -69,11 +90,24 @@ dialog input{display:block;width:100%;height:48px;margin-top:4px;border:1px soli
 <form class="search" id="sf" role="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
 <input id="q" type="search" placeholder="Поиск" aria-label="Поиск станций" autocomplete="off" enterkeyhint="search"><button type="button" id="clr" aria-label="Очистить" hidden>×</button></form>
 <button class="btn main" id="done" hidden style="margin:0 0 12px">Готово</button>
+<div class="chips" id="chips" hidden><button id="cAll">Все</button><button id="cFav">Избранное</button></div>
 <div class="grid" id="grid"></div>
 <section id="cat" hidden><h2>В каталоге Radio Browser</h2><p class="note" id="cn" role="status"></p><div id="res"></div></section>
 </main>
-<div id="bar" hidden><div><div class="info"><strong id="bn"></strong><small id="bs" role="status"></small></div>
+<div id="bar" hidden><div><button class="info" id="open" style="text-align:left;min-height:48px" aria-label="Открыть плеер"><strong id="bn"></strong><small id="bs"></small></button>
 <button id="swap" hidden>Найти замену</button><button class="round" id="play2" aria-label="Слушать"></button></div></div>
+<section id="pl" role="dialog" aria-modal="true" aria-labelledby="ph" hidden>
+<div class="ph"><button class="round" id="pb" aria-label="Назад к станциям"><svg viewBox="0 0 24 24"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button>
+<h2 id="ph"></h2>
+<div class="pair"><button id="pfav" aria-label="Избранное"><svg viewBox="0 0 24 24"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg></button>
+<button id="pclk" aria-label="Таймер сна"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5h4"/></svg></button></div></div>
+<div class="mid"><p id="ps" role="status"></p><p id="pt"></p>
+<div class="deck"><button id="prev" aria-label="Предыдущая станция"><svg viewBox="0 0 24 24"><path d="M11 6v12l-8-6zM20 6v12l-8-6z"/></svg></button>
+<div class="disc"><div class="art" id="pa" aria-hidden="true"></div><button id="pp"></button></div>
+<button id="next" aria-label="Следующая станция"><svg viewBox="0 0 24 24"><path d="M13 6v12l8-6zM4 6v12l8-6z"/></svg></button></div>
+<button id="psw" hidden>Найти замену в каталоге</button></div></section>
+<dialog id="slp"><h2>Выключить через</h2><div class="opts" id="so"></div>
+<button class="btn" id="sOff" hidden>Отменить таймер</button><button class="btn main" id="sX">Закрыть</button></dialog>
 <dialog id="menu"><h2>Настройки</h2>
 <button class="btn" id="mAdd">Добавить станцию по адресу</button>
 <button class="btn" id="mEdit">Изменить порядок или удалить</button>
@@ -107,8 +141,8 @@ const HUES=['#0f6b6b','#a8325e','#4b3a8f','#6b4a2b','#2456a6','#23785a','#a33a1d
 const KEY='radio-v1';
 
 // Persistent state: tile order, custom stations, last played id
-let S={order:BASE.map(b=>b.id),custom:{},last:null}, canSave=true;
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.order)&&d.custom)S={...S,...d}}catch{}
+let S={order:BASE.map(b=>b.id),custom:{},last:null,fav:[]}, canSave=true;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.order)&&d.custom)S={...S,...d};if(!Array.isArray(S.fav))S.fav=[]}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{canSave=false}};
 const get=id=>BASE.find(b=>b.id===id)||(S.custom[id]&&{id,n:S.custom[id].n,u:[S.custom[id].u]});
 const list=()=>S.order.map(get).filter(Boolean);
@@ -119,13 +153,13 @@ const initials=n=>(n.match(/[\p{L}\p{N}]+/gu)||['?']).slice(0,2).map(w=>[...w][0
 
 /* ---------- player ---------- */
 let cur=null,state='stop',idx=0,tries=0,timer=0,wait=0,run=0;
-const ICON={play:'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>',stop:'<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.500"/></svg>'};
-const TEXT={stop:'Остановлено',load:'Подключаюсь...',play:'В эфире',retry:'Связь пропала, подключаюсь снова...',off:'Нет интернета. Включу, когда он появится',fail:'Поток не отвечает'};
+const ICON={play:'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>',stop:'<svg viewBox="0 0 24 24"><path d="M9 6.500v11M15 6.500v11" stroke-width="3.500"/></svg>'};
+const TEXT={stop:'Пауза',load:'Подключаюсь...',play:'Прямой эфир',retry:'Связь пропала, подключаюсь снова...',off:'Нет интернета. Включу, когда он появится',fail:'Поток не отвечает'};
 function show(s){
   state=s;const live=s!=='stop'&&s!=='fail';
-  for(const b of[$('play'),$('play2')]){b.innerHTML=live?ICON.stop:ICON.play;b.setAttribute('aria-label',live?'Остановить':'Слушать')}
+  for(const b of[$('play'),$('play2'),$('pp')]){b.innerHTML=live?ICON.stop:ICON.play;b.setAttribute('aria-label',live?'Пауза':'Слушать')}
   $('bar').hidden=!cur;
-  if(cur){$('bn').textContent=cur.n;$('bs').textContent=TEXT[s];$('bs').className=s==='fail'?'bad':'';$('swap').hidden=s!=='fail'}
+  if(cur){$('bn').textContent=cur.n;$('bs').textContent=TEXT[s];$('bs').className=s==='fail'?'bad':'';$('swap').hidden=s!=='fail';paint()}
   document.querySelectorAll('.st[data-id]').forEach(e=>e.classList.toggle('on',live&&!!cur&&e.dataset.id===cur.id));
   if('mediaSession'in navigator)navigator.mediaSession.playbackState=live?'playing':'paused';
 }
@@ -163,29 +197,68 @@ au.addEventListener('waiting',()=>{if(state!=='play')return;show('retry');const 
 // Paused by the system (call, unplugged headphones), not by us
 au.addEventListener('pause',()=>{if(state==='play'&&!au.ended)stop()});
 addEventListener('online',()=>{if(state==='off'){idx=0;tries=0;show('load');connect()}});
-if('mediaSession'in navigator)for(const[a,f]of[['play',()=>start(cur)],['pause',stop],['stop',stop]])try{navigator.mediaSession.setActionHandler(a,f)}catch{}
-$('play').onclick=$('play2').onclick=toggle;
+if('mediaSession'in navigator)for(const[a,f]of[['play',()=>start(cur)],['pause',stop],['stop',stop],['previoustrack',()=>step(-1)],['nexttrack',()=>step(1)]])try{navigator.mediaSession.setActionHandler(a,f)}catch{}
+$('play').onclick=$('play2').onclick=$('pp').onclick=toggle;
+
+/* ---------- player screen ---------- */
+function cover(a,s){
+  if(s.i)a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+s.i+'</svg>';else a.textContent=initials(s.n);
+  a.style.background=s.c||color(s.n);
+}
+let painted=null,favOnly=false;
+function paint(){
+  if(painted!==cur.id+cur.n){painted=cur.id+cur.n;cover($('pa'),cur)}
+  $('ph').textContent=cur.n;$('ps').textContent=TEXT[state];$('ps').className=state==='fail'?'bad':'';
+  $('psw').hidden=state!=='fail';$('pfav').setAttribute('aria-pressed',S.fav.includes(cur.id));clock();
+}
+function openP(){if(!cur||!$('pl').hidden)return;$('pl').hidden=false;document.querySelector('main').inert=$('bar').inert=true;document.body.style.overflow='hidden';history.pushState({pl:1},'');$('pb').focus({preventScroll:true})}
+function hideP(){$('pl').hidden=true;document.querySelector('main').inert=$('bar').inert=false;document.body.style.overflow=''}
+const closeP=()=>{if($('pl').hidden)return;hideP();if(history.state?.pl)history.back()};
+addEventListener('popstate',()=>{if($('slp').open)$('slp').close();hideP()});
+if(history.state?.pl)history.replaceState(null,'');
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('slp').open)closeP()});
+$('pb').onclick=closeP;$('open').onclick=openP;
+// Steps through what the grid shows: all stations or favourites
+function step(d){let L=list();if(favOnly)L=L.filter(s=>S.fav.includes(s.id));if(!L.length)L=list();if(!L.length)return;
+  const i=cur?L.findIndex(s=>s.id===cur.id):-1;start(L[i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length])}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('pfav').onclick=()=>{
+  if(!get(cur.id)){const u=cur.u[0],had=list().find(s=>s.u.includes(u));cur=had||add(cur.n,u);S.last=cur.id}
+  S.fav=S.fav.includes(cur.id)?S.fav.filter(x=>x!==cur.id):[...S.fav,cur.id];save();draw();if(!$('cat').hidden)find()};
+
+/* ---------- sleep timer ---------- */
+let until=0;
+function clock(){
+  const m=Math.ceil((until-Date.now())/60000);$('pclk').classList.toggle('set',!!until);
+  $('pt').textContent=until?'Выключится через '+m+' мин':'';$('sOff').hidden=!until}
+// Checked against the wall clock, since background timers may be throttled
+function tick(){if(!until)return;if(Date.now()>=until){until=0;if(state!=='stop'&&state!=='fail')stop()}if(cur)clock()}
+setInterval(tick,5000);au.addEventListener('timeupdate',tick);
+for(const m of[15,30,45,60,90,120]){const b=el('button','btn',m+' мин');b.onclick=()=>{until=Date.now()+m*60000;$('slp').close();clock()};$('so').append(b)}
+$('pclk').onclick=()=>{clock();$('slp').showModal()};$('sX').onclick=()=>$('slp').close();$('sOff').onclick=()=>{until=0;clock();$('slp').close()};
 
 /* ---------- grid ---------- */
 let edit=false;
 function draw(){
   const q=$('q').value.trim().toLowerCase(),g=$('grid');g.replaceChildren();
-  const L=list().filter(s=>!q||s.n.toLowerCase().includes(q));
+  S.fav=S.fav.filter(get);if(!S.fav.length)favOnly=false;
+  $('chips').hidden=!S.fav.length||!!q||edit;$('cAll').setAttribute('aria-pressed',!favOnly);$('cFav').setAttribute('aria-pressed',favOnly);
+  const F=favOnly&&!q&&!edit,L=list().filter(s=>q?s.n.toLowerCase().includes(q):!F||S.fav.includes(s.id));
   L.forEach((s,i)=>{
     const t=el('div','st');t.dataset.id=s.id;
     const b=el('button'),a=el('span','art');b.type='button';
-    if(s.i)a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+s.i+'</svg>';else{a.textContent=initials(s.n);a.setAttribute('aria-hidden','true')}
-    a.style.background=s.c||color(s.n);b.append(a,el('b','',s.n));
-    b.onclick=()=>{if(edit)return;cur&&cur.id===s.id&&state!=='stop'&&state!=='fail'?stop():start(s)};
-    t.append(b);
+    cover(a,s);a.setAttribute('aria-hidden','true');b.append(a,el('b','',s.n));
+    b.onclick=()=>{if(edit)return;if(!(cur&&cur.id===s.id&&state!=='stop'&&state!=='fail'))start(s);openP()};
+    t.append(b);if(S.fav.includes(s.id)){const f=el('span');f.innerHTML='<svg class="fav" viewBox="0 0 24 24" role="img" aria-label="В избранном"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg>';t.append(f)}
     if(edit){const e=el('div','edit');
       for(const[x,l,f,d]of[['‹','Левее',()=>move(s.id,-1),i===0],['×','Удалить',()=>remove(s.id),false],['›','Правее',()=>move(s.id,1),i===L.length-1]]){
         const k=el('button',x==='×'?'x':'',x);k.type='button';k.disabled=d;k.setAttribute('aria-label',l+': '+s.n);k.onclick=f;e.append(k)}
       t.append(e)}
     g.append(t)});
-  if(!q&&!edit){const t=el('div','st plus'),b=el('button'),a=el('span','art');b.type='button';a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';b.append(a,el('b','','Добавить'));b.onclick=openForm;t.append(b);g.append(t)}
+  if(!q&&!edit&&!F){const t=el('div','st plus'),b=el('button'),a=el('span','art');b.type='button';a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';b.append(a,el('b','','Добавить'));b.onclick=openForm;t.append(b);g.append(t)}
   $('done').hidden=!edit;$('clr').hidden=!$('q').value;show(state);
 }
+$('cAll').onclick=()=>{favOnly=false;draw()};$('cFav').onclick=()=>{favOnly=true;draw()};
 function move(id,d){const o=list().map(s=>s.id),i=o.indexOf(id),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.order=o;save();draw()}
 function remove(id){if(cur&&cur.id===id){halt();cur=null;state='stop'}S.order=S.order.filter(x=>x!==id);delete S.custom[id];if(S.last===id)S.last=null;save();draw()}
 function add(n,u){const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.custom[id]={n,u};S.order.push(id);save();draw();return get(id)}
@@ -217,7 +290,7 @@ async function find(){
 $('q').oninput=()=>{edit=false;draw();clearTimeout(deb);++sn;if($('q').value.trim().length<2)$('cat').hidden=true;else deb=setTimeout(find,450)};
 $('sf').onsubmit=e=>{e.preventDefault();clearTimeout(deb);$('q').blur();find()};
 $('clr').onclick=()=>{$('q').value='';$('q').oninput()};
-$('swap').onclick=()=>{$('q').value=cur.n;edit=false;draw();find();$('cat').scrollIntoView({behavior:'smooth'})};
+$('swap').onclick=$('psw').onclick=()=>{closeP();$('q').value=cur.n;edit=false;draw();find();$('cat').scrollIntoView({behavior:'smooth'})};
 
 /* ---------- dialogs ---------- */
 $('gear').onclick=()=>$('menu').showModal();$('mClose').onclick=()=>$('menu').close();
@@ -236,7 +309,7 @@ $('af').onsubmit=e=>{e.preventDefault();
   else if(/\.(m3u|pls|xspf)$/i.test(u.pathname))m='Это файл плейлиста. Нужен адрес самого потока из него';
   else if(hasUrl(u.href))m='Такая станция уже есть';
   if(m){$('err').textContent=m;$('err').hidden=false;return}
-  $('form').close();const s=add(n,u.href);start(s)};
+  $('form').close();const s=add(n,u.href);start(s);openP()};
 
 draw();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
