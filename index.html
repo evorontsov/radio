@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Радио">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#101c2e">
+<meta name="theme-color" content="#10171e">
 <style>
-:root{color-scheme:dark;--bg:#101c2e;--field:#28323f;--ink:#fff;--soft:#a9b6c8;--hot:#ffb454;--bad:#ff9a8b}
+:root{color-scheme:dark;--bg:#10171e;--field:#202c37;--card:#18222c;--line:#2c3a47;--ink:#f2f6f9;--soft:#9dabb8;--hot:#66e8c6;--dark:#0d2a24;--bad:#ff9a8b}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
@@ -19,7 +19,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 main{max-width:900px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 5px calc(env(safe-area-inset-bottom) + 110px)}
 .top{display:flex;justify-content:space-between;padding:0 11px}
-.round{width:48px;height:48px;border-radius:50%;background:#1e2a3b;border:1px solid #35435a;display:grid;place-items:center}
+.round{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
 .round svg{width:27px;height:27px}
 h1{font-size:34px;line-height:1.1;margin:22px 11px 12px}
 .search{position:relative;margin:0 11px 16px}
@@ -28,46 +28,56 @@ h1{font-size:34px;line-height:1.1;margin:22px 11px 12px}
 .search input::placeholder{color:var(--soft)}
 .search input::-webkit-search-cancel-button{display:none}
 .search button{position:absolute;right:0;top:0;width:44px;height:44px;font-size:24px;color:var(--soft)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(105px,min(31%,170px)),1fr));gap:6px}
-.st{position:relative;background:#fff;color:#111;display:flex;flex-direction:column}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(105px,min(31%,170px)),1fr));gap:10px;padding:0 11px}
+.st{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .st>button{display:flex;flex-direction:column;width:100%;flex:1}
 .art{width:100%;aspect-ratio:1;display:grid;place-items:center;font-size:38px;font-weight:700;color:#fff}
 .art svg{width:58%;height:58%;stroke-width:1.5}
 .st b{font-size:13px;font-weight:600;line-height:1.2;padding:5px 4px;width:100%;min-height:30px;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;flex:1}
-.st.on{outline:3px solid var(--hot)}
-.st.on b{background:var(--hot)}
-.edit{display:flex;background:#1e2a3b;color:#fff}
+.st.on{border-color:var(--hot)}.st.on b{color:var(--hot)}
+.ov{position:absolute;inset:0 0 auto;aspect-ratio:1;pointer-events:none}
+.st .pb{position:absolute;left:0;bottom:0;width:48px;height:48px;padding:5px;display:grid;place-items:end start;pointer-events:auto;flex:none}
+.pb span{width:28px;height:28px;border-radius:50%;background:#10171ed9;border:1px solid #ffffff40;display:grid;place-items:center;color:#fff}
+.pb svg{width:18px;height:18px}.st .art>*{translate:0 -9%}.pb .p{fill:currentColor}
+.eq{position:absolute;right:6px;bottom:8px;height:22px;padding:4px 6px;border-radius:11px;background:#10171ed9;display:none;align-items:flex-end;gap:2px}
+.st.on .eq{display:flex}
+.eq i{width:3px;height:100%;border-radius:2px;background:var(--hot);transform:scaleY(.25);transform-origin:bottom}
+.live .eq i{animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.5s!important}.eq i:nth-child(3){animation-delay:-.25s!important}.eq i:nth-child(4){animation-delay:-.7s!important}
+@keyframes eq{0%{transform:scaleY(.25)}50%{transform:scaleY(.6)}100%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.live .eq i{animation:none;transform:scaleY(.7)}}
+.edit{display:flex;border-top:1px solid var(--line);background:var(--card);color:#fff}
 .edit button{flex:1;height:44px;font-size:22px}.edit button:disabled{opacity:.3}.edit .x{color:var(--bad)}
-.plus{background:var(--field);color:#fff}.plus b{color:#fff}.plus .art{color:var(--soft)}
+.plus{border-style:dashed}.plus .art{color:var(--soft)}
 h2{font-size:20px;margin:24px 11px 4px}
 .note{color:var(--soft);margin:4px 11px 12px}
-.row{display:flex;align-items:center;gap:8px;padding:4px 11px;border-bottom:1px solid #26344a}
+.row{display:flex;align-items:center;gap:8px;padding:4px 11px;border-bottom:1px solid var(--line)}
 .row .go{flex:1;text-align:left;min-height:52px}
 .row strong,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row small{color:var(--soft);font-size:14px}
 .row .add{min-height:44px;padding:0 14px;border-radius:22px;background:var(--field);flex:none}
 .row .add:disabled{color:var(--soft);background:none}
 .btn{min-height:48px;padding:0 20px;border-radius:24px;background:var(--field);width:100%;margin-top:10px}
-.btn.main{background:var(--hot);color:#1b1204;font-weight:600}
-#bar{position:fixed;left:0;right:0;bottom:0;background:#1e2a3b;border-top:1px solid #35435a;padding:8px 14px calc(env(safe-area-inset-bottom) + 8px)}
+.btn.main{background:var(--hot);color:var(--dark);font-weight:600}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 14px calc(env(safe-area-inset-bottom) + 8px)}
 #bar>div{max-width:880px;margin:auto;display:flex;align-items:center;gap:12px}
 #bar .info{flex:1}#bar strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bar small{font-size:14px;color:var(--soft);display:block}#bar small.bad{color:var(--bad)}
 #swap{min-height:44px;color:var(--hot);font-size:15px;flex:none}
-dialog{border:0;border-radius:18px;background:#1a2638;color:#fff;width:min(420px,calc(100vw - 24px));padding:20px}
+dialog{border:0;border-radius:18px;background:var(--card);color:#fff;width:min(420px,calc(100vw - 24px));padding:20px}
 dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 10px}dialog label{display:block;margin-top:12px;color:var(--soft);font-size:15px}
-dialog input{display:block;width:100%;height:48px;margin-top:4px;border:1px solid #4a5a73;border-radius:10px;background:var(--bg);padding:0 12px;color:#fff;font-size:16px}
+dialog input{display:block;width:100%;height:48px;margin-top:4px;border:1px solid #4c5d6d;border-radius:10px;background:var(--bg);padding:0 12px;color:#fff;font-size:16px}
 #err{color:var(--bad);margin:10px 0 0}
 .chips{display:flex;gap:8px;margin:0 11px 12px}
 .chips button{min-height:44px;padding:0 18px;border-radius:22px;background:var(--field)}
-.chips [aria-pressed=true]{background:var(--hot);color:#1b1204;font-weight:600}
-.fav{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:#101c2ecc;color:var(--hot);padding:4px;pointer-events:none}
+.chips [aria-pressed=true]{background:var(--hot);color:var(--dark);font-weight:600}
+.fav{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:#10171ecc;color:var(--hot);padding:4px;pointer-events:none}
 .fav path,#pfav[aria-pressed=true] path{fill:currentColor}
 #pl{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 .ph{display:grid;grid-template-columns:98px 1fr 98px;align-items:center;gap:8px}
 .ph h2{margin:0;font-size:18px;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.pair{display:flex;border-radius:24px;background:#1e2a3b;border:1px solid #35435a}
+.pair{display:flex;border-radius:24px;background:var(--card);border:1px solid var(--line)}
 .pair button{flex:1;height:46px;display:grid;place-items:center}.pair svg{width:27px;height:27px}
 #pfav[aria-pressed=true],#pclk.set{color:var(--hot)}
 .mid{margin:auto;width:100%;max-width:460px;text-align:center;padding:20px 0}
@@ -76,12 +86,12 @@ dialog input{display:block;width:100%;height:48px;margin-top:4px;border:1px soli
 .deck>button{height:72px;display:grid;place-items:center}.deck>button svg{width:42px;height:42px;fill:currentColor}
 .disc{position:relative;width:100%;max-width:min(300px,46vh);margin:auto;border:3px solid #fff;border-radius:50%;padding:5px}
 .disc .art{border-radius:50%;font-size:72px}.disc .art svg{width:52%;height:52%}
-#pp{position:absolute;right:-6%;bottom:-6%;width:72px;height:72px;border-radius:50%;background:#d93025;border:4px solid var(--bg);display:grid;place-items:center}
+#pp{position:absolute;right:-6%;bottom:-6%;width:72px;height:72px;border-radius:50%;background:var(--hot);color:var(--dark);border:4px solid var(--bg);display:grid;place-items:center}
 #pp svg{width:38px;height:38px;fill:currentColor}
 #psw{min-height:48px;margin-top:28px;color:var(--hot)}
-.art{overflow:hidden}.art img{display:block;object-fit:contain}
-.disc .art img{max-width:72%!important;max-height:72%!important}
+.art{overflow:hidden}.art img{display:block;object-fit:contain;background:#fff;border-radius:22%;padding:2px;box-shadow:0 2px 10px #0006}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#play2{background:var(--hot);color:var(--dark);border:0}#play2 svg path{fill:currentColor}
 </style></head><body>
 <main>
 <div class="top">
@@ -127,18 +137,18 @@ dialog input{display:block;width:100%;height:48px;margin-top:4px;border:1px soli
 const $=i=>document.getElementById(i), au=$('au');
 // Built-in stations: id, name, cover colour, cover icon, stream URLs (tried in order)
 const BASE=[
-['nights','Monte-Carlo Nights','#0f6b6b','<path d="M15 4a8 8 0 1 0 5 13A9 9 0 0 1 15 4zM19 4v3M17.500 5.500h3"/>',['https://mc-mcnight.hostingradio.ru/mcnight96.aacp']],
-['rusradio','Русское Радио','#c77400','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>',['https://rusradio.hostingradio.ru/rusradio96.aacp']],
-['rusrock','Русский Рок','#4b3a8f','<path d="M20 4 12.500 11.500M18 3l3 3M12.500 9.500c-2-1.500-4-.5-4.500 1.500-3 0-5 2-5 4.500S5 21 8 21s5-2 5-5c2-.5 3-2.500 1.500-4.500z"/><circle cx="8.500" cy="15.500" r="1.500"/>',['https://rr-russkijrok.hostingradio.ru/russkijrok96.aacp']],
-['like','Like FM','#a8325e','<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.500"/><rect x="17" y="14" width="4" height="6" rx="1.500"/>',['https://srv02.gpmradio.ru:8443/stream/air/aac/64/219','https://pub0201.101.ru/stream/air/aac/64/219']],
-['retro','Ретро FM','#23785a','<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="8.500" cy="12" r="2"/><circle cx="15.500" cy="12" r="2"/><path d="M10.500 12h3M7 19l1.500-3h7l1.500 3"/>',['https://retro.hostingradio.ru:8043/retro256.mp3','https://hls-01-retro.emgsound.ru/12/playlist.m3u8']],
-['europa','Европа Плюс','#6b4a2b','<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',['https://europaplus.hostingradio.ru:8014/europaplus320.mp3']],
-['volna','Русская Волна','#7a2f7d','<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14.500" r="3.500"/><circle cx="12" cy="7" r="1.300"/>',['https://ru2.volna.top/RuWave48','https://ru1.amgradio.ru/RuWave48']],
-['recmix','Record Russian Mix','#2456a6','<path d="M6 4v16M12 4v16M18 4v16"/><g fill="#2456a6"><rect x="4" y="13" width="4" height="3" rx="1"/><rect x="10" y="7" width="4" height="3" rx="1"/><rect x="16" y="11" width="4" height="3" rx="1"/></g>',['https://radiorecord.hostingradio.ru/rus96.aacp']],
-['doroga','Дорожное радио','#33586b','<path d="M9 4 4 20M15 4l5 16M12 5v2M12 11v2.500M12 17.500V20"/>',['https://dorognoe.hostingradio.ru/dorognoe','https://dorognoe.hostingradio.ru/dorognoe_acc']],
-['nrj','NRJ','#8a6a00','<path d="M13 3 5 13.500h6L10.500 21 19 10h-6z"/>',['https://srv02.gpmradio.ru:8443/stream/air/aac/64/99']],
-['dfm','DFM','#a33a1d','<path d="M12 2v4"/><circle cx="12" cy="13" r="7"/><path d="M5 13h14M6.500 9h11M6.500 17h11M12 6c3 4 3 10 0 14M12 6c-3 4-3 10 0 14"/>',['https://dfm.hostingradio.ru/dfm96.aacp']],
-['nashe','Наше Радио','#2f6f2f','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>',['https://nashe1.hostingradio.ru/nashe-128.mp3','https://nashe1.hostingradio.ru:80/nashe-128.mp3']]
+['nights','Monte-Carlo Nights','#5b3c8f','<path d="M15 4a8 8 0 1 0 5 13A9 9 0 0 1 15 4zM19 4v3M17.500 5.500h3"/>',['https://mc-mcnight.hostingradio.ru/mcnight96.aacp']],
+['rusradio','Русское Радио','#c0443a','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>',['https://rusradio.hostingradio.ru/rusradio96.aacp']],
+['rusrock','Русский Рок','#4a515d','<path d="M20 4 12.500 11.500M18 3l3 3M12.500 9.500c-2-1.500-4-.5-4.500 1.500-3 0-5 2-5 4.500S5 21 8 21s5-2 5-5c2-.5 3-2.500 1.500-4.500z"/><circle cx="8.500" cy="15.500" r="1.500"/>',['https://rr-russkijrok.hostingradio.ru/russkijrok96.aacp']],
+['like','Like FM','#0880ad','<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.500"/><rect x="17" y="14" width="4" height="6" rx="1.500"/>',['https://srv02.gpmradio.ru:8443/stream/air/aac/64/219','https://pub0201.101.ru/stream/air/aac/64/219']],
+['retro','Ретро FM','#a84376','<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="8.500" cy="12" r="2"/><circle cx="15.500" cy="12" r="2"/><path d="M10.500 12h3M7 19l1.500-3h7l1.500 3"/>',['https://retro.hostingradio.ru:8043/retro256.mp3','https://hls-01-retro.emgsound.ru/12/playlist.m3u8']],
+['europa','Европа Плюс','#2f72ad','<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',['https://europaplus.hostingradio.ru:8014/europaplus320.mp3']],
+['volna','Русская Волна','#7a4bb0','<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14.500" r="3.500"/><circle cx="12" cy="7" r="1.300"/>',['https://ru2.volna.top/RuWave48','https://ru1.amgradio.ru/RuWave48']],
+['recmix','Record Russian Mix','#b0662a','<path d="M6 4v16M12 4v16M18 4v16"/><g fill="currentColor"><rect x="4" y="13" width="4" height="3" rx="1"/><rect x="10" y="7" width="4" height="3" rx="1"/><rect x="16" y="11" width="4" height="3" rx="1"/></g>',['https://radiorecord.hostingradio.ru/rus96.aacp']],
+['doroga','Дорожное радио','#2f7d63','<path d="M9 4 4 20M15 4l5 16M12 5v2M12 11v2.500M12 17.500V20"/>',['https://dorognoe.hostingradio.ru/dorognoe','https://dorognoe.hostingradio.ru/dorognoe_acc']],
+['nrj','NRJ','#b8472f','<path d="M13 3 5 13.500h6L10.500 21 19 10h-6z"/>',['https://srv02.gpmradio.ru:8443/stream/air/aac/64/99']],
+['dfm','DFM','#8f7a1c','<path d="M12 2v4"/><circle cx="12" cy="13" r="7"/><path d="M5 13h14M6.500 9h11M6.500 17h11M12 6c3 4 3 10 0 14M12 6c-3 4-3 10 0 14"/>',['https://dfm.hostingradio.ru/dfm96.aacp']],
+['nashe','Наше Радио','#a33950','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>',['https://nashe1.hostingradio.ru/nashe-128.mp3','https://nashe1.hostingradio.ru:80/nashe-128.mp3']]
 ].map(([id,n,c,i,u])=>({id,n,c,i,u}));
 // Icons published by the stations or listed in the catalogue. Loaded by link, never stored here
 const S2=d=>'https://www.google.com/s2/favicons?sz=128&domain='+d;
@@ -146,7 +156,7 @@ const ICONS={nights:[S2('montecarlo.ru')],rusradio:['https://cdn.onlineradiobox.
 like:[S2('likefm.ru')],retro:[S2('retrofm.ru')],europa:[S2('europaplus.ru')],volna:['https://cdn.onlineradiobox.com/img/l/8/73538.v14.png'],recmix:[S2('radiorecord.ru')],
 doroga:[S2('dorognoe.ru')],nrj:[S2('energyfm.ru')],dfm:[S2('dfm.ru')],nashe:[S2('nashe.ru')]};
 for(const b of BASE)b.f=ICONS[b.id];
-const HUES=['#0f6b6b','#a8325e','#4b3a8f','#6b4a2b','#2456a6','#23785a','#a33a1d','#7a2f7d'];
+const HUES=['#157f7a','#a84376','#5b3c8f','#b0662a','#2f72ad','#2f7d63','#c0443a','#4a515d'];
 const KEY='radio-v1';
 
 // Persistent state: tile order, custom stations, last played id
@@ -169,7 +179,10 @@ function show(s){
   for(const b of[$('play'),$('play2'),$('pp')]){b.innerHTML=live?ICON.stop:ICON.play;b.setAttribute('aria-label',live?'Пауза':'Слушать')}
   $('bar').hidden=!cur;
   if(cur){$('bn').textContent=cur.n;$('bs').textContent=TEXT[s];$('bs').className=s==='fail'?'bad':'';$('swap').hidden=s!=='fail';paint()}
-  document.querySelectorAll('.st[data-id]').forEach(e=>e.classList.toggle('on',live&&!!cur&&e.dataset.id===cur.id));
+  document.querySelectorAll('.st[data-id]').forEach(e=>{
+    const on=live&&!!cur&&e.dataset.id===cur.id,k=e.querySelector('.pb');
+    e.classList.toggle('on',on);e.classList.toggle('live',on&&s==='play');
+    if(k){k.firstChild.innerHTML=on?ICON.stop:ICON.play.replace('<path','<path class="p"');k.setAttribute('aria-label',(on?'Пауза: ':'Слушать: ')+e.querySelector('b').textContent)}});
   if('mediaSession'in navigator)navigator.mediaSession.playbackState=live?'playing':'paused';
 }
 function connect(){
@@ -212,7 +225,7 @@ $('play').onclick=$('play2').onclick=$('pp').onclick=toggle;
 /* ---------- player screen ---------- */
 function cover(a,s){
   if(s.i)a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+s.i+'</svg>';else a.textContent=initials(s.n);
-  a.style.background=s.c||color(s.n);
+  a.style.background='linear-gradient(145deg,#0000,#000a),'+(s.c||color(s.n));
   a._s=s.id;if(S.icons&&s.f)icon(a,s,0);
 }
 // The drawn cover stays until a usable icon arrives, and for good if none does
@@ -220,7 +233,7 @@ const sizes=new Map();
 function icon(a,s,k){
   const u=s.f[k];if(!u)return;
   const put=(m,w)=>{if(a._s!==s.id||!S.icons)return;
-    m.alt='';m.style.cssText=w>=90?'width:100%;height:100%':'width:'+w*2+'px;max-width:100%';a.replaceChildren(m);a.style.background='#fff'};
+    m.alt='';m.style.cssText=w>=90?'width:62%;height:62%':'width:'+w*1.6+'px;max-width:62%';a.replaceChildren(m)};
   if(sizes.get(u)===0)return icon(a,s,k+1);
   const m=new Image();m.referrerPolicy='no-referrer';
   if(sizes.get(u))put(m,sizes.get(u));
@@ -274,7 +287,11 @@ function draw(){
     const b=el('button'),a=el('span','art');b.type='button';
     cover(a,s);a.setAttribute('aria-hidden','true');b.append(a,el('b','',s.n));
     b.onclick=()=>{if(edit)return;if(!(cur&&cur.id===s.id&&state!=='stop'&&state!=='fail'))start(s);openP()};
-    t.append(b);if(S.fav.includes(s.id)){const f=el('span');f.innerHTML='<svg class="fav" viewBox="0 0 24 24" role="img" aria-label="В избранном"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg>';t.append(f)}
+    t.append(b);
+    if(!edit){const o=el('div','ov'),k=el('button','pb'),e=el('span','eq');k.type='button';k.append(el('span'));e.setAttribute('aria-hidden','true');
+      for(let j=0;j<4;j++)e.append(el('i'));
+      k.onclick=()=>cur&&cur.id===s.id&&state!=='stop'&&state!=='fail'?stop():start(s);o.append(k,e);t.append(o)}
+    if(S.fav.includes(s.id)){const f=el('span');f.innerHTML='<svg class="fav" viewBox="0 0 24 24" role="img" aria-label="В избранном"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg>';t.append(f)}
     if(edit){const e=el('div','edit');
       for(const[x,l,f,d]of[['‹','Левее',()=>move(s.id,-1),i===0],['×','Удалить',()=>remove(s.id),false],['›','Правее',()=>move(s.id,1),i===L.length-1]]){
         const k=el('button',x==='×'?'x':'',x);k.type='button';k.disabled=d;k.setAttribute('aria-label',l+': '+s.n);k.onclick=f;e.append(k)}
