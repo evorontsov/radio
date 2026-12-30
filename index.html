@@ -79,6 +79,8 @@ dialog input{display:block;width:100%;height:48px;margin-top:4px;border:1px soli
 #pp{position:absolute;right:-6%;bottom:-6%;width:72px;height:72px;border-radius:50%;background:#d93025;border:4px solid var(--bg);display:grid;place-items:center}
 #pp svg{width:38px;height:38px;fill:currentColor}
 #psw{min-height:48px;margin-top:28px;color:var(--hot)}
+.art{overflow:hidden}.art img{display:block;object-fit:contain}
+.disc .art img{max-width:72%!important;max-height:72%!important}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 </style></head><body>
 <main>
@@ -111,6 +113,7 @@ dialog input{display:block;width:100%;height:48px;margin-top:4px;border:1px soli
 <dialog id="menu"><h2>Настройки</h2>
 <button class="btn" id="mAdd">Добавить станцию по адресу</button>
 <button class="btn" id="mEdit">Изменить порядок или удалить</button>
+<button class="btn" id="mIcons"></button>
 <button class="btn" id="mReset">Вернуть исходные станции</button>
 <button class="btn main" id="mClose">Закрыть</button></dialog>
 <dialog id="form"><form id="af"><h2>Своя станция</h2>
@@ -137,14 +140,20 @@ const BASE=[
 ['dfm','DFM','#a33a1d','<path d="M12 2v4"/><circle cx="12" cy="13" r="7"/><path d="M5 13h14M6.500 9h11M6.500 17h11M12 6c3 4 3 10 0 14M12 6c-3 4-3 10 0 14"/>',['https://dfm.hostingradio.ru/dfm96.aacp']],
 ['nashe','Наше Радио','#2f6f2f','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>',['https://nashe1.hostingradio.ru/nashe-128.mp3','https://nashe1.hostingradio.ru:80/nashe-128.mp3']]
 ].map(([id,n,c,i,u])=>({id,n,c,i,u}));
+// Icons published by the stations or listed in the catalogue. Loaded by link, never stored here
+const S2=d=>'https://www.google.com/s2/favicons?sz=128&domain='+d;
+const ICONS={nights:[S2('montecarlo.ru')],rusradio:['https://cdn.onlineradiobox.com/img/l/8/248.v10.png'],rusrock:['https://topradio.mobi/screen/1630414047_russkii_rok_moskva_rossiya.jpg'],
+like:[S2('likefm.ru')],retro:[S2('retrofm.ru')],europa:[S2('europaplus.ru')],volna:['https://cdn.onlineradiobox.com/img/l/8/73538.v14.png'],recmix:[S2('radiorecord.ru')],
+doroga:[S2('dorognoe.ru')],nrj:[S2('energyfm.ru')],dfm:[S2('dfm.ru')],nashe:[S2('nashe.ru')]};
+for(const b of BASE)b.f=ICONS[b.id];
 const HUES=['#0f6b6b','#a8325e','#4b3a8f','#6b4a2b','#2456a6','#23785a','#a33a1d','#7a2f7d'];
 const KEY='radio-v1';
 
 // Persistent state: tile order, custom stations, last played id
-let S={order:BASE.map(b=>b.id),custom:{},last:null,fav:[]}, canSave=true;
+let S={order:BASE.map(b=>b.id),custom:{},last:null,fav:[],icons:true}, canSave=true;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.order)&&d.custom)S={...S,...d};if(!Array.isArray(S.fav))S.fav=[]}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{canSave=false}};
-const get=id=>BASE.find(b=>b.id===id)||(S.custom[id]&&{id,n:S.custom[id].n,u:[S.custom[id].u]});
+const get=id=>BASE.find(b=>b.id===id)||(S.custom[id]&&{id,n:S.custom[id].n,u:[S.custom[id].u],f:S.custom[id].f?[S.custom[id].f]:null});
 const list=()=>S.order.map(get).filter(Boolean);
 const hasUrl=u=>list().some(s=>s.u.includes(u));
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -204,7 +213,23 @@ $('play').onclick=$('play2').onclick=$('pp').onclick=toggle;
 function cover(a,s){
   if(s.i)a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+s.i+'</svg>';else a.textContent=initials(s.n);
   a.style.background=s.c||color(s.n);
+  a._s=s.id;if(S.icons&&s.f)icon(a,s,0);
 }
+// The drawn cover stays until a usable icon arrives, and for good if none does
+const sizes=new Map();
+function icon(a,s,k){
+  const u=s.f[k];if(!u)return;
+  const put=(m,w)=>{if(a._s!==s.id||!S.icons)return;
+    m.alt='';m.style.cssText=w>=90?'width:100%;height:100%':'width:'+w*2+'px;max-width:100%';a.replaceChildren(m);a.style.background='#fff'};
+  if(sizes.get(u)===0)return icon(a,s,k+1);
+  const m=new Image();m.referrerPolicy='no-referrer';
+  if(sizes.get(u))put(m,sizes.get(u));
+  m.onload=()=>{const w=m.naturalWidth;if(w<32){sizes.set(u,0);return icon(a,s,k+1)}if(!sizes.get(u)){sizes.set(u,w);put(m,w)}};
+  m.onerror=()=>{const had=sizes.get(u);sizes.delete(u);if(had&&a._s===s.id){const f=s.f;cover(a,{...s,f:null});if(f[k+1])icon(a,s,k+1)}else icon(a,s,k+1)};
+  m.src=u;
+}
+const label=()=>$('mIcons').textContent='Иконки станций: '+(S.icons?'включены':'выключены');label();
+$('mIcons').onclick=()=>{S.icons=!S.icons;save();label();painted=null;draw()};
 let painted=null,favOnly=false;
 function paint(){
   if(painted!==cur.id+cur.n){painted=cur.id+cur.n;cover($('pa'),cur)}
@@ -223,7 +248,7 @@ function step(d){let L=list();if(favOnly)L=L.filter(s=>S.fav.includes(s.id));if(
   const i=cur?L.findIndex(s=>s.id===cur.id):-1;start(L[i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length])}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('pfav').onclick=()=>{
-  if(!get(cur.id)){const u=cur.u[0],had=list().find(s=>s.u.includes(u));cur=had||add(cur.n,u);S.last=cur.id}
+  if(!get(cur.id)){const u=cur.u[0],had=list().find(s=>s.u.includes(u));cur=had||add(cur.n,u,cur.f&&cur.f[0]);S.last=cur.id}
   S.fav=S.fav.includes(cur.id)?S.fav.filter(x=>x!==cur.id):[...S.fav,cur.id];save();draw();if(!$('cat').hidden)find()};
 
 /* ---------- sleep timer ---------- */
@@ -261,7 +286,7 @@ function draw(){
 $('cAll').onclick=()=>{favOnly=false;draw()};$('cFav').onclick=()=>{favOnly=true;draw()};
 function move(id,d){const o=list().map(s=>s.id),i=o.indexOf(id),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.order=o;save();draw()}
 function remove(id){if(cur&&cur.id===id){halt();cur=null;state='stop'}S.order=S.order.filter(x=>x!==id);delete S.custom[id];if(S.last===id)S.last=null;save();draw()}
-function add(n,u){const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.custom[id]={n,u};S.order.push(id);save();draw();return get(id)}
+function add(n,u,f){const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.custom[id]=f?{n,u,f}:{n,u};S.order.push(id);save();draw();return get(id)}
 
 /* ---------- catalogue ---------- */
 const HOSTS=['de1','de2','all'];let sn=0,deb=0;
@@ -279,12 +304,12 @@ async function find(){
   const seen=new Set(),hls=au.canPlayType('application/vnd.apple.mpegurl');
   d=d.filter(s=>{const u=s.url_resolved||s.url;if(!/^https:/.test(u)||s.hls&&!hls||seen.has(u))return false;seen.add(u);return true});
   $('cn').textContent=d.length?'Нажми на название, чтобы послушать':'Ничего не найдено';
-  for(const s of d){const u=s.url_resolved||s.url,n=(s.name||'').trim().slice(0,60)||'Без названия';
+  for(const s of d){const u=s.url_resolved||s.url,n=(s.name||'').trim().slice(0,60)||'Без названия',f=/^https:/.test(s.favicon)&&!/ui-avatars\.com/.test(s.favicon)?s.favicon:null;
     const r=el('div','row'),b=el('button','go'),a=el('button','add');b.type=a.type='button';
     b.append(el('strong','',n),el('small','',[s.countrycode,s.codec,s.bitrate>0&&s.bitrate<2000?s.bitrate+' кбит/с':''].filter(Boolean).join(', ')));
-    b.onclick=()=>start({id:'?'+u,n,u:[u]});
+    b.onclick=()=>start({id:'?'+u,n,u:[u],f:f&&[f]});
     const mark=()=>{a.disabled=hasUrl(u);a.textContent=a.disabled?'Добавлена':'Добавить'};mark();
-    a.setAttribute('aria-label','Добавить: '+n);a.onclick=()=>{const x=add(n,u);if(cur&&cur.id==='?'+u){cur=x;S.last=x.id;save();show(state)}mark()};
+    a.setAttribute('aria-label','Добавить: '+n);a.onclick=()=>{const x=add(n,u,f);if(cur&&cur.id==='?'+u){cur=x;S.last=x.id;save();show(state)}mark()};
     r.append(b,a);$('res').append(r)}
 }
 $('q').oninput=()=>{edit=false;draw();clearTimeout(deb);++sn;if($('q').value.trim().length<2)$('cat').hidden=true;else deb=setTimeout(find,450)};
